@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComicVerse - Dynamic Online Comic Store</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">ComicVerse</a>
+            <button class="menu-toggle">☰</button>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="browse.html">Browse Comics</a></li>
+                <li><a href="cart.html">
+                    <span class="cart-icon">🛒</span>
+                    <span class="cart-count">0</span>
+                </a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero-section">
+        <div class="carousel-container">
+            <div class="carousel-slide active" style="background-image: linear-gradient(135deg, rgba(255, 0, 0, 0.8) 0%, rgba(0, 0, 128, 0.8) 100%), url('https://wallpaperaccess.com/full/5652562.jpg');">
+                <div class="carousel-content">
+                    <h2>Welcome to ComicVerse</h2>
+                    <p>Your ultimate destination for comic books and graphic novels</p>
+                    <a href="browse.html" class="carousel-btn">Start Browsing</a>
+                </div>
+            </div>
+            <div class="carousel-slide" style="background-image: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 128, 0.8) 100%), url('https://wallpaperaccess.com/full/5652562.jpg');">
+                <div class="carousel-content">
+                    <h2>New Releases Every Week</h2>
+                    <p>Discover the latest issues from Marvel, DC, Image, and more</p>
+                    <a href="browse.html" class="carousel-btn">Explore Now</a>
+                </div>
+            </div>
+            <div class="carousel-slide" style="background-image: linear-gradient(135deg, rgba(255, 215, 0, 0.8) 0%, rgba(255, 0, 0, 0.8) 100%), url('https://wallpaperaccess.com/full/5652562.jpg');">
+                <div class="carousel-content">
+                    <h2>Classic Collections</h2>
+                    <p>Timeless stories from the golden age of comics</p>
+                    <a href="browse.html" class="carousel-btn">View Collection</a>
+                </div>
+            </div>
+            <button class="carousel-prev">❮</button>
+            <button class="carousel-next">❯</button>
+            <div class="carousel-nav">
+                <button class="carousel-dot active"></button>
+                <button class="carousel-dot"></button>
+                <button class="carousel-dot"></button>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <section class="section-header">
+            <h2>New Releases</h2>
+            <p>Fresh off the press - The latest comics hitting our shelves</p>
+        </section>
+        <div class="comics-grid" id="newReleases">
+        </div>
+        <section class="section-header">
+            <h2>Popular Series</h2>
+            <p>Fan favorites and bestsellers that everyone's talking about</p>
+        </section>
+        <div class="comics-grid" id="popularSeries">
+        </div>
+        <section class="section-header">
+            <h2>Publisher Spotlights</h2>
+            <p>Explore curated collections from the biggest names in comics</p>
+        </section>
+        
+        <div class="section-header">
+            <h3 style="color: var(--primary-color); margin-bottom: 1rem;">Marvel Comics</h3>
+        </div>
+        <div class="comics-grid" id="marvelComics">
+        </div>
+
+        <div class="section-header">
+            <h3 style="color: var(--secondary-color); margin-bottom: 1rem;">DC Comics</h3>
+        </div>
+        <div class="comics-grid" id="dcComics">
+        </div>
+
+        <div class="section-header">
+            <h3 style="color: var(--accent-color); margin-bottom: 1rem;">Image Comics</h3>
+        </div>
+        <div class="comics-grid" id="imageComics">
+        </div>
+    </div>
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ComicVerse</h3>
+                <p style="color: var(--gray-text);">Your one-stop shop for all things comics. From classic superheroes to indie masterpieces.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="browse.html">Browse Comics</a></li>
+                    <li><a href="cart.html">Shopping Cart</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Publishers</h3>
+                <ul>
+                    <li><a href="browse.html?publisher=Marvel">Marvel Comics</a></li>
+                    <li><a href="browse.html?publisher=DC">DC Comics</a></li>
+                    <li><a href="browse.html?publisher=Image">Image Comics</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Support</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 ComicVerse. All rights reserved. This is a demo website for portfolio purposes.</p>
+        </div>
+    </footer>
+
+    <script src="comics.js"></script>
+    <script src="cart.js"></script>
+    <script src="utils.js"></script>
+    <script src="carousel.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const newReleases = [...comicsData].sort((a, b) => 
+                new Date(b.releaseDate) - new Date(a.releaseDate)
+            ).slice(0, 6);
+            
+            populateGrid('newReleases', newReleases);
+
+            const popularSeries = [...comicsData].sort((a, b) => 
+                b.rating - a.rating
+            ).slice(0, 6);
+            
+            populateGrid('popularSeries', popularSeries);
+
+            const marvelComics = comicsData.filter(comic => comic.publisher === 'Marvel').slice(0, 4);
+            const dcComics = comicsData.filter(comic => comic.publisher === 'DC').slice(0, 4);
+            const imageComics = comicsData.filter(comic => comic.publisher === 'Image').slice(0, 4);
+
+            populateGrid('marvelComics', marvelComics);
+            populateGrid('dcComics', dcComics);
+            populateGrid('imageComics', imageComics);
+        });
+
+        function populateGrid(gridId, comics) {
+            const grid = document.getElementById(gridId);
+            if (!grid) return;
+
+            grid.innerHTML = comics.map(comic => `
+                <a href="comic-detail.html?id=${comic.id}" class="comic-card">
+                    <img src="${comic.coverImage}" alt="${comic.title}" class="comic-cover">
+                    <div class="comic-info">
+                        <h3 class="comic-title">${comic.title}</h3>
+                        <p class="comic-publisher">${comic.publisher}</p>
+                        <p class="comic-price">$${comic.price.toFixed(2)}</p>
+                    </div>
+                </a>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse All Comics - ComicVerse</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">ComicVerse</a>
+            <button class="menu-toggle">☰</button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="browse.html" class="active">Browse Comics</a></li>
+                <li><a href="cart.html">
+                    <span class="cart-icon">🛒</span>
+                    <span class="cart-count">0</span>
+                </a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section class="section-header">
+            <h2>Browse All Comics</h2>
+            <p>Explore our complete collection of comic books and graphic novels</p>
+        </section>
+
+        <div class="filters-section">
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label for="publisherFilter">Publisher</label>
+                    <select id="publisherFilter">
+                        <option value="">All Publishers</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="characterFilter">Character</label>
+                    <select id="characterFilter">
+                        <option value="">All Characters</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="genreFilter">Genre</label>
+                    <select id="genreFilter">
+                        <option value="">All Genres</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="sortBy">Sort By</label>
+                    <select id="sortBy">
+                        <option value="title">Title (A-Z)</option>
+                        <option value="title-desc">Title (Z-A)</option>
+                        <option value="price-asc">Price (Low-High)</option>
+                        <option value="price-desc">Price (High-Low)</option>
+                        <option value="date-desc">Newest First</option>
+                        <option value="date-asc">Oldest First</option>
+                        <option value="rating-desc">Highest Rated</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-buttons">
+                <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                <button class="btn btn-secondary" onclick="clearFilters()">Clear All</button>
+            </div>
+            <div id="resultsCount" style="margin-top: 1.5rem; color: var(--gray-text);">
+                Showing all comics
+            </div>
+        </div>
+
+        <div class="comics-grid" id="comicsGrid">
+        </div>
+    </div>
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ComicVerse</h3>
+                <p style="color: var(--gray-text);">Your one-stop shop for all things comics. From classic superheroes to indie masterpieces.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="browse.html">Browse Comics</a></li>
+                    <li><a href="cart.html">Shopping Cart</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Publishers</h3>
+                <ul>
+                    <li><a href="browse.html?publisher=Marvel">Marvel Comics</a></li>
+                    <li><a href="browse.html?publisher=DC">DC Comics</a></li>
+                    <li><a href="browse.html?publisher=Image">Image Comics</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Support</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 ComicVerse. All rights reserved. This is a demo website for portfolio purposes.</p>
+        </div>
+    </footer>
+
+    <script src="comics.js"></script>
+    <script src="cart.js"></script>
+    <script src="utils.js"></script>
+    <script>
+        let filteredComics = [...comicsData];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            populateFilters();
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const publisherParam = urlParams.get('publisher');
+            if (publisherParam) {
+                document.getElementById('publisherFilter').value = publisherParam;
+            }
+            
+            applyFilters();
+        });
+
+        function populateFilters() {
+            const publishers = getUniquePublishers().sort();
+            const characters = getUniqueCharacters().sort();
+            const genres = getUniqueGenres().sort();
+
+            const publisherSelect = document.getElementById('publisherFilter');
+            const characterSelect = document.getElementById('characterFilter');
+            const genreSelect = document.getElementById('genreFilter');
+
+            publishers.forEach(publisher => {
+                const option = document.createElement('option');
+                option.value = publisher;
+                option.textContent = publisher;
+                publisherSelect.appendChild(option);
+            });
+
+            characters.forEach(character => {
+                const option = document.createElement('option');
+                option.value = character;
+                option.textContent = character;
+                characterSelect.appendChild(option);
+            });
+
+            genres.forEach(genre => {
+                const option = document.createElement('option');
+                option.value = genre;
+                option.textContent = genre;
+                genreSelect.appendChild(option);
+            });
+        }
+
+        function applyFilters() {
+            const publisherFilter = document.getElementById('publisherFilter').value;
+            const characterFilter = document.getElementById('characterFilter').value;
+            const genreFilter = document.getElementById('genreFilter').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            filteredComics = comicsData.filter(comic => {
+                const matchPublisher = !publisherFilter || comic.publisher === publisherFilter;
+                const matchCharacter = !characterFilter || comic.character === characterFilter;
+                const matchGenre = !genreFilter || comic.genre === genreFilter;
+                return matchPublisher && matchCharacter && matchGenre;
+            });
+
+            filteredComics = sortComics(filteredComics, sortBy);
+
+            displayComics(filteredComics);
+
+            const resultsCount = document.getElementById('resultsCount');
+            resultsCount.textContent = `Showing ${filteredComics.length} comic${filteredComics.length !== 1 ? 's' : ''}`;
+        }
+
+        function sortComics(comics, sortBy) {
+            const sorted = [...comics];
+            
+            switch(sortBy) {
+                case 'title':
+                    return sorted.sort((a, b) => a.title.localeCompare(b.title));
+                case 'title-desc':
+                    return sorted.sort((a, b) => b.title.localeCompare(a.title));
+                case 'price-asc':
+                    return sorted.sort((a, b) => a.price - b.price);
+                case 'price-desc':
+                    return sorted.sort((a, b) => b.price - a.price);
+                case 'date-desc':
+                    return sorted.sort((a, b) => new Date(b.releaseDate) - new Date(a.releaseDate));
+                case 'date-asc':
+                    return sorted.sort((a, b) => new Date(a.releaseDate) - new Date(b.releaseDate));
+                case 'rating-desc':
+                    return sorted.sort((a, b) => b.rating - a.rating);
+                default:
+                    return sorted;
+            }
+        }
+
+        function displayComics(comics) {
+            const grid = document.getElementById('comicsGrid');
+            if (!grid) return;
+
+            if (comics.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--gray-text);">No comics found matching your filters.</p>';
+                return;
+            }
+
+            grid.innerHTML = comics.map(comic => `
+                <a href="comic-detail.html?id=${comic.id}" class="comic-card">
+                    <img src="${comic.coverImage}" alt="${comic.title}" class="comic-cover">
+                    <div class="comic-info">
+                        <h3 class="comic-title">${comic.title}</h3>
+                        <p class="comic-publisher">${comic.publisher} • ${comic.character}</p>
+                        <p class="comic-price">$${comic.price.toFixed(2)}</p>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        function clearFilters() {
+            document.getElementById('publisherFilter').value = '';
+            document.getElementById('characterFilter').value = '';
+            document.getElementById('genreFilter').value = '';
+            document.getElementById('sortBy').value = 'title';
+            applyFilters();
+        }
+    </script>
+</body>
+</html>
+

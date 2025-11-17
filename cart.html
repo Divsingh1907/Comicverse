@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - ComicVerse</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">ComicVerse</a>
+            <button class="menu-toggle">☰</button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="browse.html">Browse Comics</a></li>
+                <li><a href="cart.html" class="active">
+                    <span class="cart-icon">🛒</span>
+                    <span class="cart-count">0</span>
+                </a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="cart-header">
+            <h1>Your Shopping Cart</h1>
+            <p style="color: var(--gray-text);">Review your items and proceed to checkout</p>
+        </div>
+
+        <div class="cart-container">
+            <div id="cartItems" class="cart-items">
+            </div>
+            <div id="emptyCart" class="empty-cart" style="display: none;">
+                <h2>Your cart is empty</h2>
+                <p>Looks like you haven't added any comics to your cart yet.</p>
+                <a href="browse.html" class="btn btn-primary">Start Browsing</a>
+            </div>
+
+            <div id="cartSummary" class="cart-summary" style="display: none;">
+                <h2>Order Summary</h2>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (10%):</span>
+                    <span id="tax">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping:</span>
+                    <span>FREE</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span id="total">$0.00</span>
+                </div>
+                <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkoutModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); z-index: 3000; align-items: center; justify-content: center;">
+        <div style="background-color: var(--card-bg); padding: 3rem; border-radius: 10px; max-width: 500px; text-align: center; border: 3px solid var(--accent-color);">
+            <h2 style="color: var(--accent-color); font-size: 2.5rem; margin-bottom: 1rem;">Thank You!</h2>
+            <p style="color: var(--light-text); font-size: 1.2rem; margin-bottom: 2rem;">Your simulated order has been placed successfully.</p>
+            <p style="color: var(--gray-text); margin-bottom: 2rem;">This is a demo website. No actual order was processed.</p>
+            <button class="btn btn-primary" onclick="closeCheckoutModal()" style="font-size: 1.1rem; padding: 1rem 2rem;">Continue Shopping</button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ComicVerse</h3>
+                <p style="color: var(--gray-text);">Your one-stop shop for all things comics. From classic superheroes to indie masterpieces.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="browse.html">Browse Comics</a></li>
+                    <li><a href="cart.html">Shopping Cart</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Publishers</h3>
+                <ul>
+                    <li><a href="browse.html?publisher=Marvel">Marvel Comics</a></li>
+                    <li><a href="browse.html?publisher=DC">DC Comics</a></li>
+                    <li><a href="browse.html?publisher=Image">Image Comics</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Support</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 ComicVerse. All rights reserved. This is a demo website for portfolio purposes.</p>
+        </div>
+    </footer>
+
+    <script src="comics.js"></script>
+    <script src="cart.js"></script>
+    <script src="utils.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCart();
+        });
+
+        function renderCart() {
+            const cart = getCart();
+            const cartItemsContainer = document.getElementById('cartItems');
+            const emptyCartDiv = document.getElementById('emptyCart');
+            const cartSummary = document.getElementById('cartSummary');
+
+            if (cart.length === 0) {
+                cartItemsContainer.style.display = 'none';
+                emptyCartDiv.style.display = 'block';
+                cartSummary.style.display = 'none';
+                return;
+            }
+
+            cartItemsContainer.style.display = 'block';
+            emptyCartDiv.style.display = 'none';
+            cartSummary.style.display = 'block';
+
+            cartItemsContainer.innerHTML = cart.map(item => `
+                <div class="cart-item" data-id="${item.id}">
+                    <img src="${item.coverImage}" alt="${item.title}" class="cart-item-cover">
+                    <div class="cart-item-info">
+                        <h3>${item.title}</h3>
+                        <p>${item.publisher}</p>
+                    </div>
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="updateQuantity('${item.id}', ${item.quantity - 1})">−</button>
+                        <input type="number" class="quantity-input" value="${item.quantity}" min="1" 
+                               onchange="updateQuantity('${item.id}', parseInt(this.value))">
+                        <button class="quantity-btn" onclick="updateQuantity('${item.id}', ${item.quantity + 1})">+</button>
+                    </div>
+                    <div class="item-price">
+                        $${(item.price * item.quantity).toFixed(2)}
+                    </div>
+                    <button class="remove-item" onclick="removeItem('${item.id}')">Remove</button>
+                </div>
+            `).join('');
+
+            updateCartSummary();
+        }
+
+        function updateQuantity(comicId, quantity) {
+            if (quantity <= 0) {
+                removeItem(comicId);
+                return;
+            }
+
+            updateCartQuantity(comicId, quantity);
+            renderCart();
+        }
+
+        function removeItem(comicId) {
+            removeFromCart(comicId);
+            renderCart();
+        }
+
+        function updateCartSummary() {
+            const cart = getCart();
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.1;
+            const total = subtotal + tax;
+
+            document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function checkout() {
+            const cart = getCart();
+            if (cart.length === 0) {
+                showToast('Your cart is empty!');
+                return;
+            }
+
+            const modal = document.getElementById('checkoutModal');
+            modal.style.display = 'flex';
+
+            clearCart();
+            renderCart();
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkoutModal');
+            modal.style.display = 'none';
+            window.location.href = 'browse.html';
+        }
+    </script>
+</body>
+</html>
+

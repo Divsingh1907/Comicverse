@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comic Details - ComicVerse</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">ComicVerse</a>
+            <button class="menu-toggle">☰</button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="browse.html">Browse Comics</a></li>
+                <li><a href="cart.html">
+                    <span class="cart-icon">🛒</span>
+                    <span class="cart-count">0</span>
+                </a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading comic details...</p>
+        </div>
+
+        <div id="comicDetail" style="display: none;">
+            <div class="comic-detail">
+                <div class="comic-cover-large">
+                    <img id="detailCover" src="" alt="Comic Cover" class="comic-cover-zoom">
+                </div>
+                <div class="comic-details">
+                    <h1 id="detailTitle"></h1>
+                    
+                    <div class="comic-meta">
+                        <div class="comic-meta-item">
+                            <label>Publisher</label>
+                            <span id="detailPublisher"></span>
+                        </div>
+                        <div class="comic-meta-item">
+                            <label>Character</label>
+                            <span id="detailCharacter"></span>
+                        </div>
+                        <div class="comic-meta-item">
+                            <label>Genre</label>
+                            <span id="detailGenre"></span>
+                        </div>
+                        <div class="comic-meta-item">
+                            <label>Release Date</label>
+                            <span id="detailDate"></span>
+                        </div>
+                        <div class="comic-meta-item">
+                            <label>Pages</label>
+                            <span id="detailPages"></span>
+                        </div>
+                        <div class="comic-meta-item">
+                            <label>Rating</label>
+                            <span id="detailRating"></span>
+                        </div>
+                    </div>
+
+                    <div class="comic-price-large">
+                        $<span id="detailPrice"></span>
+                    </div>
+
+                    <div class="comic-synopsis">
+                        <h3 style="color: var(--accent-color); margin-bottom: 1rem;">Synopsis</h3>
+                        <p id="detailSynopsis"></p>
+                    </div>
+
+                    <div class="comic-creators">
+                        <h3>Creators</h3>
+                        <p><strong>Writer:</strong> <span id="detailWriter"></span></p>
+                        <p><strong>Artist:</strong> <span id="detailArtist"></span></p>
+                        <p><strong>Colorist:</strong> <span id="detailColorist"></span></p>
+                    </div>
+
+                    <button class="add-to-cart-btn" id="addToCartBtn" onclick="handleAddToCart()">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="notFound" style="display: none; text-align: center; padding: 4rem 2rem;">
+            <h2 style="color: var(--accent-color); margin-bottom: 1rem; font-size: 2rem;">Comic Not Found</h2>
+            <p style="color: var(--gray-text); margin-bottom: 2rem;">The comic you're looking for doesn't exist.</p>
+            <a href="browse.html" class="btn btn-primary">Browse All Comics</a>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ComicVerse</h3>
+                <p style="color: var(--gray-text);">Your one-stop shop for all things comics. From classic superheroes to indie masterpieces.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="browse.html">Browse Comics</a></li>
+                    <li><a href="cart.html">Shopping Cart</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Publishers</h3>
+                <ul>
+                    <li><a href="browse.html?publisher=Marvel">Marvel Comics</a></li>
+                    <li><a href="browse.html?publisher=DC">DC Comics</a></li>
+                    <li><a href="browse.html?publisher=Image">Image Comics</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Support</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 ComicVerse. All rights reserved. This is a demo website for portfolio purposes.</p>
+        </div>
+    </footer>
+
+    <script src="comics.js"></script>
+    <script src="cart.js"></script>
+    <script src="utils.js"></script>
+    <script>
+        let currentComic = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const comicId = getURLParameter('id');
+            
+            if (comicId) {
+                loadComicDetails(comicId);
+            } else {
+                showNotFound();
+            }
+        });
+
+        function loadComicDetails(comicId) {
+            const comic = getComicById(comicId);
+            
+            if (!comic) {
+                showNotFound();
+                return;
+            }
+
+            currentComic = comic;
+
+            document.getElementById('detailTitle').textContent = comic.title;
+            document.getElementById('detailCover').src = comic.coverImage;
+            document.getElementById('detailCover').alt = comic.title;
+            document.getElementById('detailPublisher').textContent = comic.publisher;
+            document.getElementById('detailCharacter').textContent = comic.character;
+            document.getElementById('detailGenre').textContent = comic.genre;
+            document.getElementById('detailDate').textContent = formatDate(comic.releaseDate);
+            document.getElementById('detailPages').textContent = comic.pages;
+            document.getElementById('detailRating').textContent = `${comic.rating.toFixed(1)} ⭐`;
+            document.getElementById('detailPrice').textContent = comic.price.toFixed(2);
+            document.getElementById('detailSynopsis').textContent = comic.synopsis;
+            document.getElementById('detailWriter').textContent = comic.creators.writer;
+            document.getElementById('detailArtist').textContent = comic.creators.artist;
+            document.getElementById('detailColorist').textContent = comic.creators.colorist;
+
+            document.title = `${comic.title} - ComicVerse Hub`;
+
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('comicDetail').style.display = 'block';
+        }
+
+        function showNotFound() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('notFound').style.display = 'block';
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        function handleAddToCart() {
+            if (!currentComic) return;
+
+            const btn = document.getElementById('addToCartBtn');
+            btn.disabled = true;
+            btn.textContent = 'Added to Cart!';
+
+            addToCart(currentComic.id, 1);
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.textContent = 'Add to Cart';
+            }, 2000);
+        }
+    </script>
+    <style>
+        .comic-cover-zoom {
+            transition: transform 0.3s ease;
+        }
+        .comic-cover-large:hover .comic-cover-zoom {
+            transform: scale(1.05);
+        }
+    </style>
+</body>
+</html>
+
